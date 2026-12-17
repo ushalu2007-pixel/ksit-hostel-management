@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KSIT Hostel</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QRCode.js library for out-pass QR generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        .active-tab {
+            border-bottom: 2px solid #2563eb;
+            color: #2563eb;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center h-16">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('home')">
+                <div class="w-10 h-10 bg-blue-600 text-white rounded-lg flex items-center justify-center font-bold text-xl shadow">
+                    <i class="fa-solid fa-hotel"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold text-slate-900 tracking-tight">KSIT HOSTEL</span>
+                    <span class="block text-xs text-slate-500 font-medium">Campus Living Portal</span>
+                </div>
+            </div>
+
+            <!-- Dynamic Navigation Links -->
+            <nav id="nav-links" class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+                <!-- Dynamically injected via JS -->
+            </nav>
+
+            <!-- User Auth Switcher -->
+            <div class="flex items-center gap-3">
+                <div id="user-badge" class="hidden sm:flex flex-col text-right">
+                    <span id="user-name" class="text-sm font-semibold text-slate-800">Guest</span>
+                    <span id="user-role" class="text-xs text-slate-500 uppercase font-mono">Not logged in</span>
+                </div>
+                <div id="auth-actions">
+                    <!-- Login / Logout buttons -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main View Area -->
+    <main class="flex-1 max-w-7xl mx-auto w-full p-4 md:p-6">
+
+        <!-- ================= 1. HOME VIEW ================= -->
+        <section id="view-home" class="space-y-8">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 rounded-2xl text-white p-6 md:p-10 shadow-lg relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="bg-blue-500/30 text-blue-100 text-xs px-3 py-1 rounded-full font-semibold border border-blue-400/30">Official Hostel System</span>
+                    <h1 class="text-3xl md:text-5xl font-extrabold mt-3 leading-tight">Welcome to KSIT Hostel Management</h1>
+                    <p class="text-blue-100 mt-3 text-sm md:text-base leading-relaxed">
+                        Say goodbye to paper slips and manual logs. Request leave, grab your dynamic digital QR out-pass, log maintenance tickets, and check your mess schedule—all in one place.
+                    </p>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <button onclick="navigate('register')" class="bg-white text-blue-700 hover:bg-blue-50 font-semibold px-5 py-2.5 rounded-lg text-sm shadow transition">
+                            <i class="fa-solid fa-user-plus mr-2"></i>Register
+                        </button>
+                        <button onclick="navigate('login')" class="bg-blue-800/80 hover:bg-blue-900 text-white font-semibold px-5 py-2.5 rounded-lg text-sm border border-blue-400/30 transition">
+                            <i class="fa-solid fa-right-to-bracket mr-2"></i>Login
+                        </button>
+                    </div>
+                </div>
+                <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl text-white pointer-events-none">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Key Rules -->
+                <div class="md:col-span-1 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-2 text-rose-600 font-bold mb-4">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <h2 class="text-slate-900 text-lg">Key Hostel Rules</h2>
+                    </div>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-clock text-blue-500 mt-1"></i>
+                            <span><strong>Curfew:</strong> Main gate closes strictly at 9:30 PM. Out-passes are mandatory for post-curfew arrivals.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-qrcode text-blue-500 mt-1"></i>
+                            <span><strong>Gate Scan:</strong> Present your digital QR out-pass to the security officer on both departure and arrival.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-volume-xmark text-blue-500 mt-1"></i>
+                            <span><strong>Quiet Hours:</strong> Maintain strict silence in corridors and study rooms after 11:00 PM.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-bolt text-blue-500 mt-1"></i>
+                            <span><strong>Appliances:</strong> Induction cooktops and high-wattage heating coils are prohibited inside rooms.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Live Notice Board -->
+                <div class="md:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-2 text-blue-600 font-bold">
+                            <i class="fa-solid fa-bullhorn"></i>
+                            <h2 class="text-slate-900 text-lg">Official Notice Board</h2>
+                        </div>
+                        <span class="text-xs bg-slate-100 text-slate-500 px-2 py-1 rounded">Live Sync</span>
+                    </div>
+                    <div id="home-notice-board" class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                        <!-- Notices populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= REGISTER VIEW ================= -->
+        <section id="view-register" class="hidden max-w-md mx-auto my-12 bg-white p-8 rounded-2xl border border-slate-200 shadow-xl">
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto text-xl mb-2">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900">Register on KSIT Hostel</h2>
+                <p class="text-sm text-slate-500">Create your account using Name, Hostel ID & Password</p>
+            </div>
+
+            <form onsubmit="handleRegister(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">User Role</label>
+                    <select id="reg-role" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="student">Student Resident</option>
+                        <option value="warden">Hostel Warden / Administration</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name</label>
+                    <input type="text" id="reg-name" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g. Aarav Kumar">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Hostel ID</label>
+                    <input type="text" id="reg-id" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g. STU2026-88 or WRD-01">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Password</label>
+                    <input type="password" id="reg-password" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Create a password">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg text-sm transition shadow">
+                    Register
+                </button>
+            </form>
+
+            <div class="mt-6 pt-6 border-t border-slate-100 text-center text-xs text-slate-500">
+                Already registered?
+                <button onclick="navigate('login')" class="text-blue-600 font-semibold hover:underline ml-1">Sign In</button>
+            </div>
+        </section>
+
+        <!-- ================= 2. LOGIN MODAL / VIEW ================= -->
+        <section id="view-login" class="hidden max-w-md mx-auto my-12 bg-white p-8 rounded-2xl border border-slate-200 shadow-xl">
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto text-xl mb-2">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900">Sign In to KSIT Hostel</h2>
+                <p class="text-sm text-slate-500">Enter your registered Hostel ID and password</p>
+            </div>
+
+            <form onsubmit="handleManualLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">User Role</label>
+                    <select id="login-role" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="student">Student Resident</option>
+                        <option value="warden">Hostel Warden / Administration</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Hostel ID</label>
+                    <input type="text" id="login-id" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g. STU1024 or WRD-01">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Password</label>
+                    <input type="password" id="login-password" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your password">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg text-sm transition shadow">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="mt-6 pt-6 border-t border-slate-100 text-center text-xs text-slate-500">
+                New user?
+                <button onclick="navigate('register')" class="text-blue-600 font-semibold hover:underline ml-1">Register here</button>
+            </div>
+        </section>
+
+        <!-- ================= 3. STUDENT DASHBOARD ================= -->
+        <section id="view-student-dashboard" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-0.5 rounded-full">Active Resident</span>
+                    <h2 id="student-greeting" class="text-2xl font-bold text-slate-900 mt-1">Hello, Student 👋</h2>
+                    <p id="student-meta" class="text-slate-500 text-sm">Room B-304 · Shivalik Block · ID: 22CS045</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="navigate('apply-leave')" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition flex items-center gap-2">
+                        <i class="fa-solid fa-plane-departure"></i> Apply for Leave
+                    </button>
+                    <button onclick="navigate('report-problem')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg transition flex items-center gap-2">
+                        <i class="fa-solid fa-wrench"></i> Report Problem
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Metrics for Student -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-slate-500 text-xs font-semibold uppercase">Pending Leave Requests</div>
+                    <div id="student-pending-leaves-count" class="text-3xl font-extrabold text-blue-600 mt-2">0</div>
+                    <p class="text-xs text-slate-400 mt-1">Awaiting warden approval</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-slate-500 text-xs font-semibold uppercase">Open Room Tickets</div>
+                    <div id="student-open-tickets-count" class="text-3xl font-extrabold text-amber-500 mt-2">0</div>
+                    <p class="text-xs text-slate-400 mt-1">Maintenance in progress</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-slate-500 text-xs font-semibold uppercase">Today's Next Meal</div>
+                    <div class="text-xl font-bold text-slate-800 mt-2">Dinner (8:00 PM)</div>
+                    <a href="javascript:void(0)" onclick="navigate('mess-menu')" class="text-xs text-blue-600 hover:underline mt-1 block">View Menu & Rate &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Recent Leaves & Digital Pass Quick View -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Out Passes and Leave Status -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-900 text-base">My Leave Requests & Digital Passes</h3>
+                        <button onclick="navigate('apply-leave')" class="text-xs text-blue-600 hover:underline font-semibold">+ New Application</button>
+                    </div>
+                    <div id="student-leaves-list" class="space-y-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Complaints Status -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-900 text-base">My Room Complaints</h3>
+                        <button onclick="navigate('report-problem')" class="text-xs text-blue-600 hover:underline font-semibold">+ New Ticket</button>
+                    </div>
+                    <div id="student-complaints-list" class="space-y-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 4. APPLY FOR LEAVE / OUT-PASS ================= -->
+        <section id="view-apply-leave" class="hidden max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-passport"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Apply for Leave / Out-Pass</h2>
+                    <p class="text-xs text-slate-500">Upon warden approval, a digital scannable QR pass will be issued.</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleLeaveSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Pass Category</label>
+                        <select id="leave-type" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            <option value="City Outing (Day)">City Outing (Day Return)</option>
+                            <option value="Home Visit (Weekend)">Home Visit (Weekend)</option>
+                            <option value="Medical Emergency">Medical Visit</option>
+                            <option value="Academic Project">Academic Conference / Project</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Parent's Contact Phone</label>
+                        <input type="tel" id="leave-parent-phone" value="+91 98765 43210" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Out Time / Departure</label>
+                        <input type="datetime-local" id="leave-departure" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Expected In Time / Return</label>
+                        <input type="datetime-local" id="leave-return" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Reason / Destination Details</label>
+                    <textarea id="leave-reason" rows="3" required placeholder="Please describe reason for leave and where you are staying..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
+                    <i class="fa-solid fa-circle-info mr-1"></i> Late returns after the declared in-time are automatically flagged to the chief warden.
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="navigate('student-dashboard')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition">Submit Leave Request</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ================= 5. REPORT A PROBLEM ================= -->
+        <section id="view-report-problem" class="hidden max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                <div class="w-10 h-10 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-toolbox"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Report a Room Maintenance Issue</h2>
+                    <p class="text-xs text-slate-500">Submit requests for broken fans, taps, carpentry, or electrical work.</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleComplaintSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Issue Category</label>
+                        <select id="complaint-category" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            <option value="Plumbing">Plumbing (Tap leakage, Drain, Flush)</option>
+                            <option value="Electrical">Electrical (Fan, Tube light, Socket)</option>
+                            <option value="Carpentry">Carpentry (Bed, Chair, Door lock)</option>
+                            <option value="Cleaning / Janitorial">Room Sanitization / Cleaning</option>
+                            <option value="Internet / Wi-Fi">LAN / Hostel Wi-Fi router</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Room & Bed No.</label>
+                        <input type="text" id="complaint-room" value="Room B-304" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Problem Title</label>
+                    <input type="text" id="complaint-title" placeholder="e.g. Ceiling fan rotating very slowly with screeching noise" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Detailed Description</label>
+                    <textarea id="complaint-desc" rows="3" placeholder="Provide accurate details so the maintenance crew carries the right tools..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" required></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Attach Photo (Optional)</label>
+                    <input type="file" id="complaint-file" accept="image/*" onchange="previewComplaintImage(event)" class="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    <div id="image-preview-wrapper" class="mt-2 hidden">
+                        <img id="complaint-image-preview" src="" alt="Issue Preview" class="h-28 w-28 object-cover rounded-lg border border-slate-200 shadow-sm">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3">
+                    <button type="button" onclick="navigate('student-dashboard')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-sm font-semibold transition">Submit Maintenance Ticket</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ================= 6. MESS MENU & RATING ================= -->
+        <section id="view-mess-menu" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between md:items-center gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Weekly Hostel Mess Schedule</h2>
+                    <p class="text-sm text-slate-500">Check menu rotations and give your rating to help improve dining quality.</p>
+                </div>
+                <!-- Day Selector -->
+                <div class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-lg" id="mess-day-tabs">
+                    <!-- Day buttons generated via JS -->
+                </div>
+            </div>
+
+            <!-- Meal Schedule Cards -->
+            <div id="mess-schedule-grid" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Breakfast, Lunch, Snacks, Dinner cards rendered via JS -->
+            </div>
+
+            <!-- Mess Rating Box -->
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm max-w-xl mx-auto">
+                <h3 class="text-lg font-bold text-slate-900 text-center">Rate Today's Food Quality</h3>
+                <p class="text-xs text-slate-500 text-center mb-4">Your anonymous rating is reviewed directly by the warden and mess committee.</p>
+                
+                <form onsubmit="handleMealRating(event)" class="space-y-4">
+                    <div class="flex justify-center items-center gap-2 text-2xl text-amber-400" id="star-rating-container">
+                        <i class="fa-solid fa-star cursor-pointer hover:scale-125 transition" onclick="setRating(1)"></i>
+                        <i class="fa-solid fa-star cursor-pointer hover:scale-125 transition" onclick="setRating(2)"></i>
+                        <i class="fa-solid fa-star cursor-pointer hover:scale-125 transition" onclick="setRating(3)"></i>
+                        <i class="fa-solid fa-star cursor-pointer hover:scale-125 transition" onclick="setRating(4)"></i>
+                        <i class="fa-solid fa-star cursor-pointer hover:scale-125 transition" onclick="setRating(5)"></i>
+                    </div>
+                    <input type="hidden" id="selected-rating-val" value="5">
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Feedback Comments</label>
+                        <input type="text" id="meal-feedback-comment" placeholder="e.g. Rice was well-cooked, but dal was slightly cold." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 rounded-lg text-sm transition">
+                        Submit Meal Rating
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= 7. WARDEN DASHBOARD ================= -->
+        <section id="view-warden-dashboard" class="hidden space-y-6">
+            <div class="flex flex-col md:flex-row justify-between md:items-center gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div>
+                    <span class="text-xs bg-indigo-100 text-indigo-800 font-semibold px-2.5 py-0.5 rounded-full">Hostel Administration</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Warden Command Center</h2>
+                    <p class="text-slate-500 text-sm">Managing Shivalik Hall (Capacity: 450 Residents)</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="navigate('manage-leaves')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs md:text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-signature"></i> Manage Leaves
+                    </button>
+                    <button onclick="navigate('manage-complaints')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs md:text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-screwdriver-wrench"></i> Manage Repairs
+                    </button>
+                    <button onclick="navigate('post-notices')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs md:text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-bullhorn"></i> Post Notice
+                    </button>
+                </div>
+            </div>
+
+            <!-- Numbers / Statistics -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-slate-400 text-xs font-semibold uppercase">Total Residents</div>
+                    <div class="text-3xl font-extrabold text-slate-800 mt-2">412</div>
+                    <p class="text-xs text-emerald-600 mt-1 font-medium">92% Occupancy</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-slate-400 text-xs font-semibold uppercase">Students Out on Pass</div>
+                    <div id="stat-students-out" class="text-3xl font-extrabold text-indigo-600 mt-2">18</div>
+                    <p class="text-xs text-slate-500 mt-1">Currently away from campus</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-slate-400 text-xs font-semibold uppercase">Pending Leave Requests</div>
+                    <div id="stat-pending-leaves" class="text-3xl font-extrabold text-blue-600 mt-2">0</div>
+                    <p class="text-xs text-rose-500 mt-1 font-medium">Requires approval</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-slate-400 text-xs font-semibold uppercase">Open Maintenance Issues</div>
+                    <div id="stat-open-complaints" class="text-3xl font-extrabold text-amber-500 mt-2">0</div>
+                    <p class="text-xs text-slate-500 mt-1">Unresolved repairs</p>
+                </div>
+            </div>
+
+            <!-- Quick Action Overview Sections -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Pending Leaves Queue -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-900">Pending Out-Pass Requests</h3>
+                        <button onclick="navigate('manage-leaves')" class="text-xs text-blue-600 hover:underline">Full Management &rarr;</button>
+                    </div>
+                    <div id="warden-quick-leaves" class="space-y-3">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Recent Complaints Queue -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-900">Recent Repair Requests</h3>
+                        <button onclick="navigate('manage-complaints')" class="text-xs text-blue-600 hover:underline">Track All &rarr;</button>
+                    </div>
+                    <div id="warden-quick-complaints" class="space-y-3">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 8. MANAGE LEAVE REQUESTS (WARDEN) ================= -->
+        <section id="view-manage-leaves" class="hidden space-y-6">
+            <div class="flex justify-between items-center bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Manage Out-Pass Requests</h2>
+                    <p class="text-sm text-slate-500">Approve or reject student outings with 1-click decision making.</p>
+                </div>
+                <button onclick="navigate('warden-dashboard')" class="text-sm text-slate-600 hover:text-slate-900">
+                    &larr; Back to Dashboard
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                            <tr>
+                                <th class="px-5 py-3">Student</th>
+                                <th class="px-5 py-3">Category & Reason</th>
+                                <th class="px-5 py-3">Departure & Return</th>
+                                <th class="px-5 py-3">Parent Contact</th>
+                                <th class="px-5 py-3">Status</th>
+                                <th class="px-5 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="warden-leaves-table" class="divide-y divide-slate-100">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 9. MANAGE COMPLAINTS (WARDEN) ================= -->
+        <section id="view-manage-complaints" class="hidden space-y-6">
+            <div class="flex justify-between items-center bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Maintenance & Repair Tickets</h2>
+                    <p class="text-sm text-slate-500">Assign status updates and resolve student room issues.</p>
+                </div>
+                <button onclick="navigate('warden-dashboard')" class="text-sm text-slate-600 hover:text-slate-900">
+                    &larr; Back to Dashboard
+                </button>
+            </div>
+
+            <div id="warden-complaints-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ================= 10. POST NOTICES (WARDEN) ================= -->
+        <section id="view-post-notices" class="hidden max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Broadcast Official Notice</h2>
+                    <p class="text-xs text-slate-500">Updates appear instantly on the Home Notice Board.</p>
+                </div>
+                <button onclick="navigate('warden-dashboard')" class="text-sm text-slate-500 hover:text-slate-900">&larr; Back</button>
+            </div>
+
+            <form onsubmit="handleNoticeSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Notice Title</label>
+                        <input type="text" id="notice-title" required placeholder="e.g. Scheduled Water Tank Cleaning" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Priority</label>
+                        <select id="notice-tag" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="General">General</option>
+                            <option value="Urgent">Urgent</option>
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Mess">Mess</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Message Body</label>
+                    <textarea id="notice-body" rows="3" required placeholder="Write clear details including dates, timings, or affected blocks..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-sm font-semibold transition">
+                        <i class="fa-solid fa-paper-plane mr-1"></i> Publish Notice
+                    </button>
+                </div>
+            </form>
+
+            <div class="pt-4 border-t border-slate-100">
+                <h3 class="text-xs font-semibold text-slate-500 uppercase mb-3">Published Notices</h3>
+                <div id="warden-notices-list" class="space-y-2">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+        &copy; 2026 KSIT Hostel · Campus Living Portal
+    </footer>
+
+    <!-- ================= QR OUT-PASS MODAL ================= -->
+    <div id="qr-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl relative">
+            <button onclick="closeQrModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="text-center">
+                <span class="text-xs bg-emerald-100 text-emerald-700 font-bold px-2.5 py-1 rounded-full uppercase">Approved Digital Pass</span>
+                <h3 id="qr-student-name" class="text-lg font-bold text-slate-900 mt-2">Aarav Kumar</h3>
+                <p id="qr-pass-meta" class="text-xs text-slate-500">Room B-304 · Roll: 22CS045</p>
+                
+                <div class="my-5 flex justify-center">
+                    <div id="qrcode-canvas" class="p-3 bg-white border-2 border-slate-200 rounded-xl shadow-inner"></div>
+                </div>
+
+                <div class="bg-slate-50 rounded-lg p-3 text-left text-xs space-y-1 border border-slate-100">
+                    <div><span class="font-semibold text-slate-600">Pass ID:</span> <span id="qr-pass-id" class="font-mono text-slate-800"></span></div>
+                    <div><span class="font-semibold text-slate-600">Category:</span> <span id="qr-pass-type" class="text-slate-800"></span></div>
+                    <div><span class="font-semibold text-slate-600">Out:</span> <span id="qr-pass-out" class="text-slate-800"></span></div>
+                    <div><span class="font-semibold text-slate-600">Return:</span> <span id="qr-pass-in" class="text-slate-800"></span></div>
+                </div>
+
+                <p class="text-[11px] text-slate-400 mt-3">Show this QR code to the Main Gate security officer on departure and return.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-msg">Action completed</span>
+    </div>
+
+    <!-- ================= APPLICATION LOGIC ================= -->
+    <script>
+        // -------- GOOGLE SHEETS WEB APP URL --------
+        const SHEET_URL = "https://script.google.com/macros/s/AKfycbwbsub3xT7BQTrStm8iM74eTzqvgEPE2SMQk5SLEJmeWxg9e9ZR6EAzZoWvqQgL-h9Ztw/exec";
+
+        // -------- 1. DEFAULT STATE & PERSISTENCE --------
+        const DEFAULT_DATA = {
+            currentUser: null,
+            users: [], // Stores { name, id, password, role } saved in localStorage
+            notices: [
+                {
+                    id: 1,
+                    title: "Winter Vacation Room Lockout Guidelines",
+                    tag: "Urgent",
+                    body: "All residents leaving for winter break must submit their room keys at the warden desk and unplug all electronic appliances.",
+                    date: "17 Dec 2026"
+                },
+                {
+                    id: 2,
+                    title: "Solar Water Heater Maintenance - Block B",
+                    tag: "Maintenance",
+                    body: "Hot water supply in Block B will be interrupted tomorrow from 10:00 AM to 1:00 PM due to routine descaling.",
+                    date: "16 Dec 2026"
+                },
+                {
+                    id: 3,
+                    title: "Special Sunday Dinner Menu",
+                    tag: "Mess",
+                    body: "This Sunday's dinner will feature Paneer Butter Masala, Garlic Naan, Jeera Rice, and Gulab Jamun.",
+                    date: "15 Dec 2026"
+                }
+            ],
+            leaves: [
+                {
+                    id: "OP-2026-101",
+                    studentName: "Aarav Kumar",
+                    studentId: "22CS045",
+                    room: "B-304",
+                    type: "Home Visit (Weekend)",
+                    parentPhone: "+91 98765 43210",
+                    departure: "2026-12-18T17:00",
+                    returnTime: "2026-12-20T20:00",
+                    reason: "Attending sister's graduation ceremony at home.",
+                    status: "Approved"
+                },
+                {
+                    id: "OP-2026-102",
+                    studentName: "Riya Sharma",
+                    studentId: "23EC019",
+                    room: "A-212",
+                    type: "City Outing (Day)",
+                    parentPhone: "+91 91234 56789",
+                    departure: "2026-12-17T14:00",
+                    returnTime: "2026-12-17T20:30",
+                    reason: "Purchasing project components at SP Road market.",
+                    status: "Pending"
+                }
+            ],
+            complaints: [
+                {
+                    id: "TCK-401",
+                    studentName: "Aarav Kumar",
+                    room: "Room B-304",
+                    category: "Electrical",
+                    title: "Study desk socket loose",
+                    desc: "The 5A power socket near bed 2 sparks slightly when plugging in the laptop charger.",
+                    status: "In Progress",
+                    date: "16 Dec 2026",
+                    photo: null
+                },
+                {
+                    id: "TCK-402",
+                    studentName: "Kabir Verma",
+                    room: "Room C-108",
+                    category: "Plumbing",
+                    title: "Washbasin tap dripping continuously",
+                    desc: "The cold water tap needs a washer replacement.",
+                    status: "Open",
+                    date: "17 Dec 2026",
+                    photo: null
+                }
+            ],
+            messRatings: []
+        };
+
+        const MESS_MENU = {
+            Mon: { Breakfast: "Idli, Vada, Sambar, Coconut Chutney, Tea/Coffee", Lunch: "Rice, Dal Tadka, Aloo Gobi, Curd, Papad", Snacks: "Samosa & Masala Chai", Dinner: "Chapati, Rajma Masala, Jeera Rice, Salad" },
+            Tue: { Breakfast: "Poha, Boiled Egg / Banana, Milk/Tea", Lunch: "Rice, Sambar, Bhindi Fry, Rasam, Buttermilk", Snacks: "Veg Puff & Coffee", Dinner: "Parotta, Veg Kurma, Dal Fry, Rice" },
+            Wed: { Breakfast: "Masala Dosa, Chutney, Sambar, Coffee", Lunch: "Veg Pulao, Raita, Paneer Curry, Dal", Snacks: "Bread Pakora & Tea", Dinner: "Chapati, Egg Curry / Malai Kofta, Rice" },
+            Thu: { Breakfast: "Upma, Kesari Bath, Chutney, Tea", Lunch: "Rice, Dal Palak, Cabbage Poriyal, Curd", Snacks: "Biscuits & Badam Milk", Dinner: "Phulka, Chole Masala, Steamed Rice" },
+            Fri: { Breakfast: "Aloo Paratha, Curd, Pickle, Tea/Coffee", Lunch: "Lemon Rice, Curd Rice, Mix Veg Curry, Fryums", Snacks: "Bhel Puri & Tea", Dinner: "Chapati, Kadai Paneer, Dal Makhani, Rice" },
+            Sat: { Breakfast: "Puri, Aloo Sabji, Coffee/Milk", Lunch: "Khichdi, Kadhi, Begun Bhaja, Papad", Snacks: "Mirchi Bajji & Tea", Dinner: "Fried Rice, Veg Manchurian, Dal" },
+            Sun: { Breakfast: "Chole Bhature, Lassi/Tea", Lunch: "Veg Biryani, Mirchi Ka Salan, Raita", Snacks: "Cake Slice & Coffee", Dinner: "Garlic Naan, Paneer Butter Masala, Gulab Jamun" }
+        };
+
+        let appState = loadState();
+        let activeMessDay = "Thu";
+        let uploadedPhotoData = null;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem("ksit_hostel_state_v1");
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (!Array.isArray(parsed.users)) parsed.users = [];
+                    return parsed;
+                }
+                return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem("ksit_hostel_state_v1", JSON.stringify(appState));
+            } catch (e) {
+                console.warn("Storage quota exceeded, continuing in memory.");
+            }
+        }
+
+        // -------- 2. NAVIGATION & AUTH --------
+        function navigate(viewId) {
+            const protectedStudent = ["student-dashboard", "apply-leave", "report-problem"];
+            const protectedWarden = ["warden-dashboard", "manage-leaves", "manage-complaints", "post-notices"];
+
+            if (protectedStudent.includes(viewId) && (!appState.currentUser || appState.currentUser.role !== "student")) {
+                showToast("Please sign in as a Student first.", "info");
+                viewId = "login";
+            }
+            if (protectedWarden.includes(viewId) && (!appState.currentUser || appState.currentUser.role !== "warden")) {
+                showToast("Please sign in as a Warden first.", "info");
+                viewId = "login";
+            }
+
+            document.querySelectorAll("main > section").forEach(sec => sec.classList.add("hidden"));
+            const target = document.getElementById(`view-${viewId}`);
+            if (target) target.classList.remove("hidden");
+
+            renderHeader(viewId);
+            if (viewId === "home") renderNotices();
+            if (viewId === "student-dashboard") renderStudentDashboard();
+            if (viewId === "mess-menu") renderMessMenu(activeMessDay);
+            if (viewId === "warden-dashboard") renderWardenDashboard();
+            if (viewId === "manage-leaves") renderManageLeaves();
+            if (viewId === "manage-complaints") renderManageComplaints();
+            if (viewId === "post-notices") renderWardenNotices();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderHeader(activeView) {
+            const nav = document.getElementById("nav-links");
+            const badge = document.getElementById("user-badge");
+            const authActions = document.getElementById("auth-actions");
+
+            if (!appState.currentUser) {
+                nav.innerHTML = `
+                    <a href="javascript:void(0)" onclick="navigate('home')" class="${activeView === 'home' ? 'active-tab py-5' : 'hover:text-blue-600'}">Home</a>
+                    <a href="javascript:void(0)" onclick="navigate('mess-menu')" class="${activeView === 'mess-menu' ? 'active-tab py-5' : 'hover:text-blue-600'}">Mess Menu</a>
+                `;
+                badge.classList.add("hidden");
+                authActions.innerHTML = `
+                    <button onclick="navigate('register')" class="border border-blue-600 text-blue-600 hover:bg-blue-50 text-xs font-semibold px-3 py-2 rounded-lg transition mr-1">Register</button>
+                    <button onclick="navigate('login')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">Sign In</button>
+                `;
+            } else if (appState.currentUser.role === "student") {
+                nav.innerHTML = `
+                    <a href="javascript:void(0)" onclick="navigate('student-dashboard')" class="${activeView === 'student-dashboard' ? 'active-tab py-5' : 'hover:text-blue-600'}">Dashboard</a>
+                    <a href="javascript:void(0)" onclick="navigate('apply-leave')" class="${activeView === 'apply-leave' ? 'active-tab py-5' : 'hover:text-blue-600'}">Apply Leave</a>
+                    <a href="javascript:void(0)" onclick="navigate('report-problem')" class="${activeView === 'report-problem' ? 'active-tab py-5' : 'hover:text-blue-600'}">Complaints</a>
+                    <a href="javascript:void(0)" onclick="navigate('mess-menu')" class="${activeView === 'mess-menu' ? 'active-tab py-5' : 'hover:text-blue-600'}">Mess Menu</a>
+                `;
+                badge.classList.remove("hidden");
+                document.getElementById("user-name").textContent = appState.currentUser.name;
+                document.getElementById("user-role").textContent = "Student · " + appState.currentUser.id;
+                authActions.innerHTML = `<button onclick="logout()" class="border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">Logout</button>`;
+            } else {
+                nav.innerHTML = `
+                    <a href="javascript:void(0)" onclick="navigate('warden-dashboard')" class="${activeView === 'warden-dashboard' ? 'active-tab py-5' : 'hover:text-blue-600'}">Command Center</a>
+                    <a href="javascript:void(0)" onclick="navigate('manage-leaves')" class="${activeView === 'manage-leaves' ? 'active-tab py-5' : 'hover:text-blue-600'}">Leaves</a>
+                    <a href="javascript:void(0)" onclick="navigate('manage-complaints')" class="${activeView === 'manage-complaints' ? 'active-tab py-5' : 'hover:text-blue-600'}">Repairs</a>
+                    <a href="javascript:void(0)" onclick="navigate('post-notices')" class="${activeView === 'post-notices' ? 'active-tab py-5' : 'hover:text-blue-600'}">Notices</a>
+                `;
+                badge.classList.remove("hidden");
+                document.getElementById("user-name").textContent = appState.currentUser.name;
+                document.getElementById("user-role").textContent = "Warden · " + appState.currentUser.id;
+                authActions.innerHTML = `<button onclick="logout()" class="border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">Logout</button>`;
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            if (!Array.isArray(appState.users)) appState.users = [];
+
+            const role = document.getElementById("reg-role").value;
+            const name = document.getElementById("reg-name").value.trim();
+            const id = document.getElementById("reg-id").value.trim();
+            const password = document.getElementById("reg-password").value.trim();
+
+            const existing = appState.users.find(
+                u => u.id.toLowerCase() === id.toLowerCase() && u.role === role
+            );
+            if (existing) {
+                showToast("This Hostel ID is already registered. Please sign in.", "info");
+                return;
+            }
+
+            // 1. Save locally so login works immediately in this browser
+            appState.users.push({ name, id, password, role });
+            saveState();
+
+            // 2. Send a copy to Google Sheets automatically
+            if (SHEET_URL && SHEET_URL !== "PASTE_YOUR_WEB_APP_URL_HERE") {
+                fetch(SHEET_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ role, name, id, password })
+                }).catch(err => console.error("Sheet sync failed:", err));
+            }
+
+            e.target.reset();
+            showToast(`Registered ${id} under ${name}! Saved to Google Sheets.`);
+            document.getElementById("login-role").value = role;
+            document.getElementById("login-id").value = id;
+            navigate("login");
+        }
+
+        function handleManualLogin(e) {
+            e.preventDefault();
+            if (!Array.isArray(appState.users)) appState.users = [];
+
+            const role = document.getElementById("login-role").value;
+            const id = document.getElementById("login-id").value.trim();
+            const password = document.getElementById("login-password").value.trim();
+
+            const user = appState.users.find(
+                u => u.id.toLowerCase() === id.toLowerCase() && u.role === role && u.password === password
+            );
+            if (!user) {
+                showToast("Invalid Hostel ID, password, or role. Please register first.", "info");
+                return;
+            }
+
+            const displayName = user.name || user.id;
+            if (role === "student") {
+                appState.currentUser = { name: displayName, role: "student", id: user.id, room: "B-304" };
+                saveState();
+                showToast(`Signed in as ${displayName} (${user.id})`);
+                navigate("student-dashboard");
+            } else {
+                appState.currentUser = { name: displayName, role: "warden", id: user.id, room: "Admin Block" };
+                saveState();
+                showToast(`Signed in as ${displayName} (${user.id})`);
+                navigate("warden-dashboard");
+            }
+        }
+
+        function logout() {
+            appState.currentUser = null;
+            saveState();
+            showToast("Logged out successfully.");
+            navigate("home");
+        }
+
+        // -------- 3. HELPERS --------
+        function statusBadge(status) {
+            const map = {
+                "Approved": "bg-emerald-100 text-emerald-800",
+                "Pending": "bg-amber-100 text-amber-800",
+                "Rejected": "bg-rose-100 text-rose-800",
+                "Open": "bg-rose-100 text-rose-800",
+                "In Progress": "bg-blue-100 text-blue-800",
+                "Resolved": "bg-emerald-100 text-emerald-800",
+                "Urgent": "bg-rose-100 text-rose-700",
+                "Maintenance": "bg-amber-100 text-amber-700",
+                "Mess": "bg-emerald-100 text-emerald-700",
+                "General": "bg-blue-100 text-blue-700"
+            };
+            return `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${map[status] || 'bg-slate-100 text-slate-700'}">${status}</span>`;
+        }
+
+        function formatDateTime(dtStr) {
+            if (!dtStr) return "—";
+            const d = new Date(dtStr);
+            return d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+        }
+
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById("toast");
+            const icon = document.getElementById("toast-icon");
+            document.getElementById("toast-msg").textContent = msg;
+            icon.className = type === "info" ? "fa-solid fa-circle-info text-blue-400" : "fa-solid fa-circle-check text-emerald-400";
+            toast.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 3200);
+        }
+
+        // -------- 4. NOTICES --------
+        function renderNotices() {
+            const container = document.getElementById("home-notice-board");
+            container.innerHTML = appState.notices.map(n => `
+                <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-50 transition">
+                    <div class="flex justify-between items-start gap-2">
+                        <h3 class="font-semibold text-slate-900 text-sm">${n.title}</h3>
+                        ${statusBadge(n.tag)}
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${n.body}</p>
+                    <span class="block text-[11px] text-slate-400 mt-2"><i class="fa-regular fa-calendar mr-1"></i>${n.date}</span>
+                </div>
+            `).join("");
+        }
+
+        function renderWardenNotices() {
+            const list = document.getElementById("warden-notices-list");
+            list.innerHTML = appState.notices.map(n => `
+                <div class="flex justify-between items-center p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold text-sm text-slate-800">${n.title}</span>
+                            ${statusBadge(n.tag)}
+                        </div>
+                        <span class="text-xs text-slate-400">${n.date}</span>
+                    </div>
+                    <button onclick="deleteNotice(${n.id})" class="text-xs text-rose-600 hover:underline font-medium">Delete</button>
+                </div>
+            `).join("");
+        }
+
+        function handleNoticeSubmit(e) {
+            e.preventDefault();
+            const title = document.getElementById("notice-title").value.trim();
+            const tag = document.getElementById("notice-tag").value;
+            const body = document.getElementById("notice-body").value.trim();
+            const date = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+
+            appState.notices.unshift({ id: Date.now(), title, tag, body, date });
+            saveState();
+            e.target.reset();
+            renderWardenNotices();
+            showToast("Notice published to live board!");
+        }
+
+        function deleteNotice(id) {
+            appState.notices = appState.notices.filter(n => n.id !== id);
+            saveState();
+            renderWardenNotices();
+            showToast("Notice removed.");
+        }
+
+        // -------- 5. STUDENT DASHBOARD & FORMS --------
+        function renderStudentDashboard() {
+            document.getElementById("student-greeting").textContent = `Hello, ${appState.currentUser.name} 👋`;
+            document.getElementById("student-meta").textContent = `Room ${appState.currentUser.room} · Shivalik Block · ID: ${appState.currentUser.id}`;
+
+            const myLeaves = appState.leaves.filter(l => l.studentId === appState.currentUser.id);
+            const myComplaints = appState.complaints.filter(c => c.studentName === appState.currentUser.name);
+
+            document.getElementById("student-pending-leaves-count").textContent = myLeaves.filter(l => l.status === "Pending").length;
+            document.getElementById("student-open-tickets-count").textContent = myComplaints.filter(c => c.status !== "Resolved").length;
+
+            document.getElementById("student-leaves-list").innerHTML = myLeaves.length ? myLeaves.map(l => `
+                <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50 flex justify-between items-center gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold text-sm text-slate-800">${l.type}</span>
+                            ${statusBadge(l.status)}
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">${formatDateTime(l.departure)} → ${formatDateTime(l.returnTime)}</p>
+                    </div>
+                    ${l.status === "Approved"
+                        ? `<button onclick="openQrModal('${l.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap"><i class="fa-solid fa-qrcode mr-1"></i>QR Pass</button>`
+                        : `<span class="text-xs text-slate-400 font-mono">${l.id}</span>`
+                    }
+                </div>
+            `).join("") : `<p class="text-xs text-slate-400">No leave requests yet.</p>`;
+
+            document.getElementById("student-complaints-list").innerHTML = myComplaints.length ? myComplaints.map(c => `
+                <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50">
+                    <div class="flex justify-between items-start gap-2">
+                        <span class="font-semibold text-sm text-slate-800">${c.title}</span>
+                        ${statusBadge(c.status)}
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">${c.category} · ${c.date}</p>
+                </div>
+            `).join("") : `<p class="text-xs text-slate-400">No maintenance tickets logged.</p>`;
+        }
+
+        function handleLeaveSubmit(e) {
+            e.preventDefault();
+            const newLeave = {
+                id: "OP-2026-" + Math.floor(100 + Math.random() * 900),
+                studentName: appState.currentUser.name,
+                studentId: appState.currentUser.id,
+                room: appState.currentUser.room,
+                type: document.getElementById("leave-type").value,
+                parentPhone: document.getElementById("leave-parent-phone").value,
+                departure: document.getElementById("leave-departure").value,
+                returnTime: document.getElementById("leave-return").value,
+                reason: document.getElementById("leave-reason").value.trim(),
+                status: "Pending"
+            };
+            appState.leaves.unshift(newLeave);
+            saveState();
+            e.target.reset();
+            showToast("Leave request submitted for warden approval!");
+            navigate("student-dashboard");
+        }
+
+        function previewComplaintImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedPhotoData = e.target.result;
+                document.getElementById("complaint-image-preview").src = uploadedPhotoData;
+                document.getElementById("image-preview-wrapper").classList.remove("hidden");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleComplaintSubmit(e) {
+            e.preventDefault();
+            const newTicket = {
+                id: "TCK-" + Math.floor(500 + Math.random() * 499),
+                studentName: appState.currentUser.name,
+                room: document.getElementById("complaint-room").value,
+                category: document.getElementById("complaint-category").value,
+                title: document.getElementById("complaint-title").value.trim(),
+                desc: document.getElementById("complaint-desc").value.trim(),
+                status: "Open",
+                date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+                photo: uploadedPhotoData
+            };
+            appState.complaints.unshift(newTicket);
+            uploadedPhotoData = null;
+            document.getElementById("image-preview-wrapper").classList.add("hidden");
+            saveState();
+            e.target.reset();
+            showToast("Maintenance ticket submitted!");
+            navigate("student-dashboard");
+        }
+
+        // -------- 6. QR CODE MODAL --------
+        function openQrModal(leaveId) {
+            const leave = appState.leaves.find(l => l.id === leaveId);
+            if (!leave) return;
+
+            document.getElementById("qr-student-name").textContent = leave.studentName;
+            document.getElementById("qr-pass-meta").textContent = `Room ${leave.room} · Roll: ${leave.studentId}`;
+            document.getElementById("qr-pass-id").textContent = leave.id;
+            document.getElementById("qr-pass-type").textContent = leave.type;
+            document.getElementById("qr-pass-out").textContent = formatDateTime(leave.departure);
+            document.getElementById("qr-pass-in").textContent = formatDateTime(leave.returnTime);
+
+            const canvas = document.getElementById("qrcode-canvas");
+            canvas.innerHTML = "";
+            new QRCode(canvas, {
+                text: `KSIT HOSTEL|${leave.id}|${leave.studentId}|${leave.room}|APPROVED`,
+                width: 160,
+                height: 160,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff"
+            });
+
+            document.getElementById("qr-modal").classList.remove("hidden");
+        }
+
+        function closeQrModal() {
+            document.getElementById("qr-modal").classList.add("hidden");
+        }
+
+        // -------- 7. MESS MENU & RATING --------
+        function renderMessMenu(day) {
+            activeMessDay = day;
+            const days = Object.keys(MESS_MENU);
+            document.getElementById("mess-day-tabs").innerHTML = days.map(d => `
+                <button onclick="renderMessMenu('${d}')" class="px-3 py-1.5 rounded-md text-xs font-semibold transition ${d === day ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}">
+                    ${d}
+                </button>
+            `).join("");
+
+            const meals = MESS_MENU[day];
+            const times = { Breakfast: "7:30 – 9:00 AM", Lunch: "12:30 – 2:00 PM", Snacks: "4:30 – 5:30 PM", Dinner: "7:45 – 9:15 PM" };
+            const icons = { Breakfast: "fa-mug-hot text-amber-500", Lunch: "fa-bowl-rice text-emerald-500", Snacks: "fa-cookie-bite text-orange-500", Dinner: "fa-utensils text-indigo-500" };
+
+            document.getElementById("mess-schedule-grid").innerHTML = Object.entries(meals).map(([meal, items]) => `
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fa-solid ${icons[meal]}"></i>
+                        <h3 class="font-bold text-slate-900">${meal}</h3>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mb-3">${times[meal]}</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">${items}</p>
+                </div>
+            `).join("");
+        }
+
+        function setRating(val) {
+            document.getElementById("selected-rating-val").value = val;
+            const stars = document.querySelectorAll("#star-rating-container i");
+            stars.forEach((star, i) => {
+                star.className = i < val
+                    ? "fa-solid fa-star cursor-pointer hover:scale-125 transition text-amber-400"
+                    : "fa-regular fa-star cursor-pointer hover:scale-125 transition text-slate-300";
+            });
+        }
+
+        function handleMealRating(e) {
+            e.preventDefault();
+            const rating = document.getElementById("selected-rating-val").value;
+            const comment = document.getElementById("meal-feedback-comment").value.trim();
+            appState.messRatings.unshift({ day: activeMessDay, rating, comment, date: new Date().toISOString() });
+            saveState();
+            e.target.reset();
+            setRating(5);
+            showToast(`Thank you! Rated ${activeMessDay} menu ${rating}/5 stars.`);
+        }
+
+        // -------- 8. WARDEN VIEWS --------
+        function renderWardenDashboard() {
+            const pendingLeaves = appState.leaves.filter(l => l.status === "Pending");
+            const openComplaints = appState.complaints.filter(c => c.status !== "Resolved");
+
+            document.getElementById("stat-pending-leaves").textContent = pendingLeaves.length;
+            document.getElementById("stat-open-complaints").textContent = openComplaints.length;
+
+            document.getElementById("warden-quick-leaves").innerHTML = pendingLeaves.length ? pendingLeaves.slice(0, 3).map(l => `
+                <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50 flex justify-between items-center gap-3">
+                    <div>
+                        <div class="font-semibold text-sm text-slate-900">${l.studentName} <span class="text-xs font-normal text-slate-500">(${l.room})</span></div>
+                        <p class="text-xs text-slate-500">${l.type} · ${formatDateTime(l.departure)}</p>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button onclick="updateLeaveStatus('${l.id}', 'Approved', true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1 rounded-md font-medium">Approve</button>
+                        <button onclick="updateLeaveStatus('${l.id}', 'Rejected', true)" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded-md font-medium">Reject</button>
+                    </div>
+                </div>
+            `).join("") : `<p class="text-xs text-slate-400">All leave requests are cleared.</p>`;
+
+            document.getElementById("warden-quick-complaints").innerHTML = openComplaints.length ? openComplaints.slice(0, 3).map(c => `
+                <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50 flex justify-between items-center gap-3">
+                    <div>
+                        <div class="font-semibold text-sm text-slate-900">${c.title}</div>
+                        <p class="text-xs text-slate-500">${c.room} · ${c.category}</p>
+                    </div>
+                    ${statusBadge(c.status)}
+                </div>
+            `).join("") : `<p class="text-xs text-slate-400">No open maintenance issues.</p>`;
+        }
+
+        function renderManageLeaves() {
+            const tbody = document.getElementById("warden-leaves-table");
+            tbody.innerHTML = appState.leaves.map(l => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="px-5 py-3.5">
+                        <div class="font-semibold text-slate-900">${l.studentName}</div>
+                        <div class="text-xs text-slate-500">${l.studentId} · ${l.room}</div>
+                    </td>
+                    <td class="px-5 py-3.5 max-w-xs">
+                        <div class="font-medium text-slate-800">${l.type}</div>
+                        <div class="text-xs text-slate-500 truncate">${l.reason}</div>
+                    </td>
+                    <td class="px-5 py-3.5 text-xs text-slate-600">
+                        <div>Out: ${formatDateTime(l.departure)}</div>
+                        <div>In: ${formatDateTime(l.returnTime)}</div>
+                    </td>
+                    <td class="px-5 py-3.5 text-xs text-slate-600 font-mono">${l.parentPhone}</td>
+                    <td class="px-5 py-3.5">${statusBadge(l.status)}</td>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
+                        ${l.status === "Pending" ? `
+                            <button onclick="updateLeaveStatus('${l.id}', 'Approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1 rounded-md font-medium">Approve</button>
+                            <button onclick="updateLeaveStatus('${l.id}', 'Rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded-md font-medium">Reject</button>
+                        ` : l.status === "Approved" ? `
+                            <button onclick="openQrModal('${l.id}')" class="text-xs text-blue-600 hover:underline font-medium">View QR</button>
+                        ` : `<span class="text-xs text-slate-400">Closed</span>`}
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function updateLeaveStatus(id, status, refreshDash = false) {
+            const leave = appState.leaves.find(l => l.id === id);
+            if (!leave) return;
+            leave.status = status;
+            saveState();
+            showToast(`Out-pass ${id} marked as ${status}.`);
+            if (refreshDash) renderWardenDashboard();
+            else renderManageLeaves();
+        }
+
+        function renderManageComplaints() {
+            const list = document.getElementById("warden-complaints-list");
+            list.innerHTML = appState.complaints.map(c => `
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex justify-between items-start gap-2 mb-2">
+                            <span class="text-xs font-mono text-slate-400">${c.id} · ${c.category}</span>
+                            ${statusBadge(c.status)}
+                        </div>
+                        <h3 class="font-bold text-slate-900">${c.title}</h3>
+                        <p class="text-xs text-slate-500 mt-1">${c.studentName} · ${c.room} · ${c.date}</p>
+                        <p class="text-sm text-slate-600 mt-2">${c.desc}</p>
+                        ${c.photo ? `<img src="${c.photo}" alt="Complaint photo" class="mt-3 h-28 rounded-lg border border-slate-200 object-cover">` : ""}
+                    </div>
+                    <div class="flex gap-2 pt-3 border-t border-slate-100">
+                        <button onclick="updateComplaintStatus('${c.id}', 'In Progress')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100">In Progress</button>
+                        <button onclick="updateComplaintStatus('${c.id}', 'Resolved')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">Mark Resolved</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function updateComplaintStatus(id, status) {
+            const ticket = appState.complaints.find(c => c.id === id);
+            if (!ticket) return;
+            ticket.status = status;
+            saveState();
+            renderManageComplaints();
+            showToast(`Ticket ${id} updated to ${status}.`);
+        }
+
+        // -------- 9. BOOTSTRAP --------
+        document.addEventListener("DOMContentLoaded", () => {
+            renderNotices();
+            renderHeader("home");
+            setRating(5);
+        });
+    </script>
+</body>
+</html>
